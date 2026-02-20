@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KORTEZA" />
+  <title>KORTEZA 🥖</title>
+
+  <style>
+    :root{
+      --primary:#FF6B6B;
+      --bg:#f7f9fc;
+      --card:#fff;
+      --text:#222;
+      --muted:#6b7280;
+      --danger:#ff4757;
+      --ok:#2ed573;
+      --shadow:0 6px 16px rgba(0,0,0,.08);
+      --radius:14px;
+    }
+    *{box-sizing:border-box;}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      height:100vh;
+      overflow:hidden;
+    }
+    header{
+      position:sticky;top:0;z-index:50;
+      background:var(--primary);color:#fff;
+      padding:14px 16px;
+      display:flex;align-items:center;justify-content:space-between;
+      box-shadow:0 2px 10px rgba(0,0,0,.12);
+    }
+    header h1{margin:0;font-size:1.15rem;letter-spacing:.3px;}
+    .add-btn{
+      background:#fff;color:var(--primary);
+      border:none;width:42px;height:42px;border-radius:999px;
+      font-size:26px;display:grid;place-items:center;
+      box-shadow:0 4px 12px rgba(0,0,0,.18);
+      cursor:pointer;
+    }
+
+    main{
+      height:calc(100vh - 58px - 62px);
+      overflow-y:auto;-webkit-overflow-scrolling:touch;
+      padding:14px 14px 18px;
+    }
+
+    .bottom-nav{
+      position:fixed;left:0;right:0;bottom:0;height:62px;
+      background:#fff;border-top:1px solid #eee;
+      display:grid;grid-template-columns:1fr 1fr;z-index:60;
+    }
+    .tab-btn{
+      border:none;background:transparent;cursor:pointer;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      gap:4px;font-size:.85rem;color:var(--muted);
+    }
+    .tab-btn.active{color:var(--primary);font-weight:800;}
+    .tab-btn .icon{font-size:1.2rem;}
+
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      margin-bottom:14px;
+      overflow:hidden;
+    }
+    .card-header{
+      padding:12px;
+      border-bottom:1px solid #f0f0f0;
+      display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+    }
+    .card-title{margin:0;font-size:1rem;font-weight:900;}
+    .muted{color:var(--muted);font-weight:700;}
+    .chip{
+      font-size:.75rem;padding:6px 10px;border-radius:999px;
+      background:#fff2f2;color:var(--primary);font-weight:900;white-space:nowrap;
+      height:fit-content;
+    }
+    .danger-btn{
+      background:var(--danger);color:#fff;border:none;
+      padding:8px 10px;border-radius:10px;font-weight:900;cursor:pointer;
+      white-space:nowrap;height:fit-content;
+    }
+
+    /* Mini stock header */
+    .mini-stock{
+      margin-top:6px;
+      display:grid;
+      grid-template-columns:repeat(5,1fr);
+      gap:6px;
+      align-items:end;
+      max-width:340px;
+    }
+    .mini-stock .cell{
+      background:#f5f6fa;
+      border-radius:10px;
+      padding:6px 6px 7px;
+      text-align:center;
+      line-height:1.05;
+    }
+    .mini-stock .lab{
+      font-size:.62rem;
+      color:var(--muted);
+      font-weight:900;
+      letter-spacing:.3px;
+    }
+    .mini-stock .val{
+      margin-top:3px;
+      font-size:.9rem;
+      font-weight:900;
+      color:#111;
+    }
+    .mini-stock-note{
+      margin-top:6px;
+      font-size:.78rem;
+      color:var(--muted);
+      font-weight:800;
+    }
+
+    .content{padding:12px;}
+
+    .orders-list{
+      display:grid;gap:8px; /* más compacto */
+      max-height:46vh;
+      overflow-y:auto;-webkit-overflow-scrolling:touch;
+      padding-right:2px;
+    }
+
+    /* ====== PEDIDO COMPACTO ====== */
+    .order{
+      border:1px solid #f0f0f0;
+      border-radius:12px;
+      padding:8px;               /* menos padding */
+      background:#fff;
+      display:grid;
+      gap:6px;                   /* menos altura */
+    }
+
+    /* fila 1: Nombre + Nota (dos columnas) */
+    .order-row1{
+      display:grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap:8px;
+      align-items:center;
+    }
+
+    .name-input, .note-input{
+      width:100%;
+      padding:8px 9px;           /* más chico */
+      border:1px solid #ddd;
+      border-radius:10px;
+      font-size:.9rem;
+      height:36px;
+    }
+
+    /* fila 2: cantidades en una sola fila compacta */
+    .grid-qty{
+      display:grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap:6px;
+      align-items:center;
+    }
+    .qty{
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+      text-align:center;
+    }
+    .qty label{
+      font-size:.62rem;
+      color:var(--muted);
+      font-weight:900;
+      letter-spacing:.2px;
+      line-height:1;
+    }
+    .qty input{
+      width:100%;
+      padding:7px 6px;
+      border:1px solid #ddd;
+      border-radius:10px;
+      font-size:.92rem;
+      text-align:center;
+      height:34px;
+    }
+
+    /* fila 3: precio + pagado + botones */
+    .order-row3{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:8px;
+      padding-top:2px;
+    }
+
+    .price{
+      font-weight:950;
+      color:var(--primary);
+      white-space:nowrap;
+      font-size:.95rem;
+    }
+
+    .paid-mini{
+      display:flex;
+      align-items:center;
+      gap:6px;
+      font-size:.82rem;
+      color:var(--muted);
+      font-weight:900;
+      user-select:none;
+      white-space:nowrap;
+    }
+    .paid-mini input{ transform: scale(1.15); }
+
+    .btns{
+      display:flex;
+      gap:6px;
+      align-items:center;
+      justify-content:flex-end;
+    }
+    .mini-btn{
+      border:none;border-radius:10px;
+      padding:7px 9px;
+      font-weight:950;
+      cursor:pointer;
+      font-size:.82rem;
+      height:34px;
+    }
+    .mini-btn.gray{background:#f2f3f5;color:#333;}
+    .mini-btn.red{background:#ffecec;color:#b10010;}
+
+    .add-row-btn{
+      width:100%;
+      background:var(--ok);
+      color:#fff;
+      border:none;
+      border-radius:12px;
+      padding:12px;
+      font-weight:950;
+      margin-top:10px;
+      cursor:pointer;
+    }
+
+    .summary{
+      margin-top:10px;
+      background:#f5f6fa;
+      border-radius:12px;
+      padding:10px;
+      font-size:.9rem;
+      display:grid;
+      gap:6px;
+    }
+    .summary b{font-weight:950;}
+
+    .empty{
+      text-align:center;color:#888;margin-top:60px;line-height:1.4;
+    }
+
+    /* Modal */
+    .modal-backdrop{
+      position:fixed;inset:0;
+      background:rgba(0,0,0,.35);
+      display:none;align-items:center;justify-content:center;
+      padding:18px;z-index:200;
+    }
+    .modal{
+      width:100%;max-width:520px;background:#fff;
+      border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.18);
+      overflow:hidden;
+    }
+    .modal-head{
+      padding:14px;border-bottom:1px solid #f0f0f0;
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+    }
+    .modal-head h3{margin:0;font-size:1rem;font-weight:950;}
+    .modal-body{padding:14px;display:grid;gap:10px;}
+    .modal-body input{padding:12px 10px;border:1px solid #ddd;border-radius:12px;font-size:1rem;width:100%;}
+    .modal-actions{
+      display:grid;grid-template-columns:1fr 1fr;gap:10px;
+      padding:14px;border-top:1px solid #f0f0f0;
+    }
+    .btn{border:none;border-radius:12px;padding:12px;font-weight:950;cursor:pointer;}
+    .btn.primary{background:var(--primary);color:#fff;}
+    .btn.ghost{background:#f2f3f5;color:#333;}
+
+    /* Stock */
+    .stock-grid{display:grid;gap:12px;}
+    .stock-row{
+      display:grid;grid-template-columns:1fr 120px;
+      gap:10px;align-items:center;
+      padding:10px;border:1px solid #f0f0f0;border-radius:12px;background:#fff;
+    }
+    .stock-row .label{font-weight:950;}
+    .stock-row input{
+      padding:10px;border:1px solid #ddd;border-radius:12px;
+      text-align:center;font-size:1rem;
+      height:40px;
+    }
+    .stock-box{
+      background:#f5f6fa;border-radius:12px;padding:10px;
+      display:grid;gap:6px;font-size:.95rem;
+    }
+    .pill{
+      display:inline-block;padding:6px 10px;border-radius:999px;
+      font-weight:950;font-size:.8rem;
+    }
+    .pill.good{background:#eafff1;color:#0b7a35;}
+    .pill.bad{background:#ffecec;color:#b10010;}
+    .row{display:flex;gap:10px;align-items:center;}
+    .row > *{flex:1;}
+    select{
+      padding:12px 10px;border:1px solid #ddd;border-radius:12px;font-size:1rem;width:100%;
+      background:#fff;
+    }
+    .note{font-size:.88rem;color:var(--muted);line-height:1.35;font-weight:700;}
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>KORTEZA 🥖</h1>
+    <button class="add-btn" id="topAddBtn" title="Añadir">+</button>
+  </header>
+
+  <main id="main"></main>
+
+  <nav class="bottom-nav">
+    <button class="tab-btn active" id="tabPedidos">
+      <div class="icon">🧾</div><div>Pedidos</div>
+    </button>
+    <button class="tab-btn" id="tabStock">
+      <div class="icon">📦</div><div>Stock</div>
+    </button>
+  </nav>
+
+  <!-- MODAL: NUEVO DÍA -->
+  <div class="modal-backdrop" id="modalDay">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Nuevo día de entrega</h3>
+        <button class="btn ghost" onclick="closeModal('modalDay')">Cerrar</button>
+      </div>
+      <div class="modal-body">
+        <label class="muted">Fecha</label>
+        <input type="date" id="dayDate" />
+        <div class="note">Se usa para calcular semana y (si es jueves) restar del Stock.</div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn ghost" onclick="closeModal('modalDay')">Cancelar</button>
+        <button class="btn primary" onclick="confirmAddDay()">Crear</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PRECIO_PAN = 0.75;
+    const TYPES = ["jq","cq","po","cpo","at"];
+    const TYPE_LABEL = { jq:"JQ", cq:"CQ", po:"PO", cpo:"CPO", at:"AT" };
+
+    let data = JSON.parse(localStorage.getItem("kortezaPedidos")) || [];
+    let stockWeeks = JSON.parse(localStorage.getItem("kortezaStockWeeks")) || [];
+    let view = JSON.parse(localStorage.getItem("kortezaView")) || "pedidos";
+    let selectedWeekKey = JSON.parse(localStorage.getItem("kortezaSelectedWeekKey")) || null;
+
+    function save(){
+      localStorage.setItem("kortezaPedidos", JSON.stringify(data));
+      localStorage.setItem("kortezaStockWeeks", JSON.stringify(stockWeeks));
+      localStorage.setItem("kortezaView", JSON.stringify(view));
+      localStorage.setItem("kortezaSelectedWeekKey", JSON.stringify(selectedWeekKey));
+    }
+
+    function openModal(id){ document.getElementById(id).style.display="flex"; }
+    function closeModal(id){ document.getElementById(id).style.display="none"; }
+
+    function pad2(n){ return String(n).padStart(2,"0"); }
+    function currentISODate(){
+      const now = new Date();
+      return `${now.getFullYear()}-${pad2(now.getMonth()+1)}-${pad2(now.getDate())}`;
+    }
+    function formatDateES(iso){
+      if(!iso) return "";
+      const [y,m,d] = iso.split("-").map(Number);
+      return `${pad2(d)}/${pad2(m)}/${y}`;
+    }
+    function isThursday(iso){
+      const d = new Date(iso + "T00:00:00");
+      return d.getDay() === 4;
+    }
+    function getISOWeekKey(iso){
+      const d = new Date(iso + "T00:00:00");
+      const day = (d.getDay() + 6) % 7;
+      d.setDate(d.getDate() - day + 3);
+      const isoYear = d.getFullYear();
+
+      const firstThu = new Date(isoYear,0,4);
+      const firstDay = (firstThu.getDay() + 6) % 7;
+      firstThu.setDate(firstThu.getDate() - firstDay + 3);
+
+      const weekNo = 1 + Math.round((d - firstThu) / (7*24*60*60*1000));
+      return `${isoYear}-W${pad2(weekNo)}`;
+    }
+
+    function getOrCreateWeek(weekKey){
+      let w = stockWeeks.find(x => x.weekKey === weekKey);
+      if(!w){
+        w = { weekKey, produced:{ jq:0, cq:0, po:0, cpo:0, at:0 } };
+        stockWeeks.unshift(w);
+      }
+      return w;
+    }
+
+    function sumConsumedForWeek_ThursdayOnly(weekKey){
+      const consumed = { jq:0, cq:0, po:0, cpo:0, at:0 };
+      for(const day of data){
+        if(!day.isoDate) continue;
+        if(getISOWeekKey(day.isoDate) !== weekKey) continue;
+        if(!isThursday(day.isoDate)) continue;
+        for(const o of day.orders){
+          for(const t of TYPES) consumed[t] += (o[t] || 0);
+        }
+      }
+      return consumed;
+    }
+
+    function computeRemainingForWeek(weekKey){
+      const w = getOrCreateWeek(weekKey);
+      const consumed = sumConsumedForWeek_ThursdayOnly(weekKey);
+      const remaining = {};
+      for(const t of TYPES) remaining[t] = (w.produced[t] || 0) - (consumed[t] || 0);
+      return { produced:w.produced, consumed, remaining };
+    }
+
+    function updateProduced(weekKey, type, value){
+      const w = getOrCreateWeek(weekKey);
+      w.produced[type] = Math.max(0, parseInt(value || "0",10) || 0);
+      save(); render();
+    }
+
+    function addDayFromDate(iso){
+      data.unshift({ id:Date.now(), isoDate:iso, title:formatDateES(iso), orders:[] });
+      save(); render();
+    }
+    function confirmAddDay(){
+      const iso = document.getElementById("dayDate").value;
+      if(!iso) return alert("Elige una fecha.");
+      addDayFromDate(iso);
+      closeModal("modalDay");
+      document.getElementById("dayDate").value = "";
+    }
+
+    function addOrder(dayId){
+      const day = data.find(d=>d.id===dayId);
+      day.orders.unshift({
+        id:Date.now(),
+        name:"",
+        note:"",
+        jq:0,cq:0,po:0,cpo:0,at:0,
+        paid:false
+      });
+      save(); render();
+    }
+
+    function updateOrder(dayId, orderId, field, value){
+      const day = data.find(d=>d.id===dayId);
+      const order = day.orders.find(o=>o.id===orderId);
+
+      if(field === "paid") order.paid = !!value;
+      else if(field === "name") order.name = value;
+      else if(field === "note") order.note = value;
+      else order[field] = Math.max(0, parseInt(value || "0",10) || 0);
+
+      save(); render();
+    }
+
+    function deleteOrder(dayId, orderId){
+      if(!confirm("¿Borrar este pedido?")) return;
+      const day = data.find(d=>d.id===dayId);
+      day.orders = day.orders.filter(o=>o.id!==orderId);
+      save(); render();
+    }
+
+    function deleteDay(dayId){
+      if(!confirm("¿Seguro que quieres borrar este día completo?")) return;
+      data = data.filter(d=>d.id!==dayId);
+      save(); render();
+    }
+
+    function duplicateOrder(dayId, orderId){
+      const day = data.find(d=>d.id===dayId);
+      const o = day.orders.find(x=>x.id===orderId);
+      if(!o) return;
+      day.orders.unshift({
+        id:Date.now(),
+        name:o.name,
+        note:o.note || "",
+        jq:o.jq,cq:o.cq,po:o.po,cpo:o.cpo,at:o.at,
+        paid:false
+      });
+      save(); render();
+    }
+
+    function escapeHtml(str){
+      return (str || "")
+        .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;").replaceAll("'","&#039;");
+    }
+
+    function setActiveTab(){
+      document.getElementById("tabPedidos").classList.toggle("active", view==="pedidos");
+      document.getElementById("tabStock").classList.toggle("active", view==="stock");
+
+      const btn = document.getElementById("topAddBtn");
+      btn.onclick = () => {
+        if(view === "pedidos"){
+          document.getElementById("dayDate").value = currentISODate();
+          openModal("modalDay");
+        } else {
+          const wk = getISOWeekKey(currentISODate());
+          getOrCreateWeek(wk);
+          selectedWeekKey = wk;
+          save(); render();
+        }
+      };
+    }
+
+    function selectWeek(weekKey){
+      selectedWeekKey = weekKey;
+      getOrCreateWeek(weekKey);
+      save(); render();
+    }
+    function createCurrentWeek(){
+      const wk = getISOWeekKey(currentISODate());
+      getOrCreateWeek(wk);
+      selectedWeekKey = wk;
+      save(); render();
+    }
+
+    function renderPedidos(main){
+      if(data.length === 0){
+        main.innerHTML = `
+          <div class="empty">
+            No hay días creados.<br/>
+            Toca el botón <b>+</b> arriba para añadir un día.
+          </div>
+        `;
+        return;
+      }
+
+      main.innerHTML = data.map(day=>{
+        const weekKey = day.isoDate ? getISOWeekKey(day.isoDate) : "";
+        const thursday = day.isoDate ? isThursday(day.isoDate) : false;
+
+        let totals = { jq:0,cq:0,po:0,cpo:0,at:0 };
+        for(const o of day.orders) for(const t of TYPES) totals[t] += (o[t]||0);
+        const totalPanes = TYPES.reduce((a,t)=>a+totals[t],0);
+        const recaud = (totalPanes * PRECIO_PAN).toFixed(2);
+
+        let miniStockHtml = "";
+        if(weekKey && thursday){
+          const { remaining } = computeRemainingForWeek(weekKey);
+          miniStockHtml = `
+            <div class="mini-stock">
+              ${TYPES.map(t=>`
+                <div class="cell">
+                  <div class="lab">${TYPE_LABEL[t]}</div>
+                  <div class="val">${remaining[t]}</div>
+                </div>
+              `).join("")}
+            </div>
+          `;
+        } else {
+          miniStockHtml = `<div class="mini-stock-note">Stock: <b>(no aplica)</b> — solo se usa en entregas de <b>jueves</b>.</div>`;
+        }
+
+        const ordersHtml = day.orders.length ? day.orders.map(o=>{
+          const cant = TYPES.reduce((a,t)=>a+(o[t]||0),0);
+          const price = (cant * PRECIO_PAN).toFixed(2);
+
+          return `
+            <div class="order">
+              <div class="order-row1">
+                <input class="name-input" type="text" value="${escapeHtml(o.name)}"
+                  placeholder="Nombre"
+                  onchange="updateOrder(${day.id},${o.id},'name',this.value)" />
+                <input class="note-input" type="text" value="${escapeHtml(o.note||"")}"
+                  placeholder="Nota (pago, tarde...)"
+                  onchange="updateOrder(${day.id},${o.id},'note',this.value)" />
+              </div>
+
+              <div class="grid-qty">
+                ${TYPES.map(t=>{
+                  const v = o[t] || 0;
+                  return `
+                    <div class="qty">
+                      <label>${TYPE_LABEL[t]}</label>
+                      <input type="number" min="0" inputmode="numeric"
+                        value="${v ? v : ""}"
+                        onfocus="this.select()"
+                        onchange="updateOrder(${day.id},${o.id},'${t}',this.value)" />
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+
+              <div class="order-row3">
+                <div style="display:flex;gap:10px;align-items:center;">
+                  <div class="price">${price}€</div>
+                  <label class="paid-mini">
+                    <input type="checkbox" ${o.paid?"checked":""}
+                      onchange="updateOrder(${day.id},${o.id},'paid',this.checked)" />
+                    Pagado
+                  </label>
+                </div>
+
+                <div class="btns">
+                  <button class="mini-btn gray" onclick="duplicateOrder(${day.id},${o.id})">Dup</button>
+                  <button class="mini-btn red" onclick="deleteOrder(${day.id},${o.id})">X</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("") : `<div class="muted">Todavía no hay pedidos en este día.</div>`;
+
+        return `
+          <section class="card">
+            <div class="card-header">
+              <div style="min-width:0;">
+                <h2 class="card-title">📅 ${day.title || "Sin fecha"}</h2>
+                <div class="muted" style="font-size:.82rem;margin-top:2px;">
+                  Semana: <b>${weekKey || "—"}</b> ${thursday ? "· <b>JUEVES</b>" : ""}
+                </div>
+                ${miniStockHtml}
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end;">
+                <span class="chip">${recaud}€</span>
+                <button class="danger-btn" onclick="deleteDay(${day.id})">Borrar</button>
+              </div>
+            </div>
+
+            <div class="content">
+              <div class="orders-list">${ordersHtml}</div>
+              <button class="add-row-btn" onclick="addOrder(${day.id})">+ Añadir Pedido</button>
+
+              <div class="summary">
+                <div><b>📦 Preparación:</b> <span class="muted">JQ ${totals.jq} · CQ ${totals.cq} · PO ${totals.po} · CPO ${totals.cpo} · AT ${totals.at}</span></div>
+                <div><b>🍞 Total:</b> ${totalPanes} panes</div>
+                <div><b style="color:var(--primary)">💰 Recaudación:</b> <span style="color:var(--primary);font-weight:950;">${recaud}€</span></div>
+              </div>
+            </div>
+          </section>
+        `;
+      }).join("");
+    }
+
+    function renderStock(main){
+      const currentWk = getISOWeekKey(currentISODate());
+      getOrCreateWeek(currentWk);
+      if(!selectedWeekKey) selectedWeekKey = currentWk;
+      getOrCreateWeek(selectedWeekKey);
+
+      const weekKey = selectedWeekKey;
+      const w = getOrCreateWeek(weekKey);
+
+      const consumed = sumConsumedForWeek_ThursdayOnly(weekKey);
+      const remaining = {};
+      for(const t of TYPES) remaining[t] = (w.produced[t]||0) - (consumed[t]||0);
+
+      const totalProduced = TYPES.reduce((a,t)=>a+(w.produced[t]||0),0);
+      const totalConsumed = TYPES.reduce((a,t)=>a+(consumed[t]||0),0);
+      const totalRemaining = totalProduced - totalConsumed;
+
+      const allWeeks = Array.from(new Set([currentWk, ...stockWeeks.map(x=>x.weekKey)])).sort().reverse();
+
+      main.innerHTML = `
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">📦 Stock (solo jueves)</h2>
+              <div class="muted" style="font-size:.82rem;margin-top:2px;">
+                Semana: <b>${weekKey}</b>
+              </div>
+            </div>
+            <span class="chip">${totalRemaining} restantes</span>
+          </div>
+
+          <div class="content" style="display:grid;gap:12px;">
+            <div class="stock-box">
+              <div><b>Producido:</b> ${totalProduced}</div>
+              <div><b>Consumido (solo entregas jueves):</b> ${totalConsumed}</div>
+              <div>
+                <b>Restante:</b>
+                <span class="pill ${totalRemaining>=0?"good":"bad"}">${totalRemaining}</span>
+              </div>
+              <div class="note">
+                * Aquí solo se descuenta lo que se entrega en <b>jueves</b> de esa semana.
+              </div>
+            </div>
+
+            <div class="stock-box">
+              <div class="muted"><b>Cambiar semana</b></div>
+              <div class="row">
+                <select onchange="selectWeek(this.value)">
+                  ${allWeeks.map(k=>`<option value="${k}" ${k===weekKey?"selected":""}>${k}</option>`).join("")}
+                </select>
+                <button class="btn ghost" onclick="createCurrentWeek()">Semana actual</button>
+              </div>
+              <div class="note">
+                Si no ves una semana, se crea automáticamente al cargar una entrega (Pedidos) o tocando “Semana actual”.
+              </div>
+            </div>
+
+            <div class="stock-box">
+              <div class="muted"><b>Producción (lo que hiciste para esa semana)</b></div>
+              <div class="stock-grid">
+                ${TYPES.map(t=>{
+                  const pv = w.produced[t] || 0;
+                  return `
+                    <div class="stock-row">
+                      <div>
+                        <div class="label">${TYPE_LABEL[t]}</div>
+                        <div class="muted" style="font-size:.82rem;">
+                          Consumido: ${consumed[t]||0} · Restante: <b>${remaining[t]}</b>
+                        </div>
+                      </div>
+                      <input type="number" min="0" inputmode="numeric"
+                        value="${pv ? pv : ""}"
+                        onfocus="this.select()"
+                        onchange="updateProduced('${weekKey}','${t}',this.value)" />
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+
+              <div class="note">
+                Pon aquí el total que produces (por ejemplo el domingo). Luego, al cargar pedidos de <b>jueves</b>,
+                se descuentan solos.
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function render(){
+      document.getElementById("tabPedidos").classList.toggle("active", view==="pedidos");
+      document.getElementById("tabStock").classList.toggle("active", view==="stock");
+
+      const btn = document.getElementById("topAddBtn");
+      btn.onclick = () => {
+        if(view === "pedidos"){
+          document.getElementById("dayDate").value = currentISODate();
+          openModal("modalDay");
+        } else {
+          const wk = getISOWeekKey(currentISODate());
+          getOrCreateWeek(wk);
+          selectedWeekKey = wk;
+          save(); render();
+        }
+      };
+
+      const main = document.getElementById("main");
+      main.innerHTML = "";
+      if(view === "pedidos") renderPedidos(main);
+      else renderStock(main);
+    }
+
+    document.getElementById("tabPedidos").addEventListener("click", ()=>{
+      view="pedidos"; save(); render();
+    });
+    document.getElementById("tabStock").addEventListener("click", ()=>{
+      view="stock"; save(); render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
